@@ -1,0 +1,79 @@
+# Comment Reply Notifications
+
+A sandboxed plugin for [EmDash CMS](https://emdashcms.com) that emails the author of a comment when someone replies to it.
+
+EmDash shows comment replies but does not tell a commenter when someone responds. This plugin fills that gap by sending one email per reply through the email provider already configured in the site (Settings → Email, e.g. the built-in SMTP transport). No external service, no API key, no network access.
+
+## What it does
+
+- **Reply notifications.** When an approved reply is created, the author of the parent comment gets an email with the reply text, the original comment, and a direct link to the reply (`#comment-<id>`).
+- **Works with moderation.** If the reply is held for review, the email goes out when a moderator approves it. Comments approved on creation are notified immediately.
+- **Once per reply.** A KV marker per notified comment guarantees no duplicate emails, even after a comment is marked as spam and approved again.
+- **Quiet when it should be.** Top-level comments, self-replies (same address as the parent author), unapproved or missing parent comments, and invalid addresses produce no email.
+- **Safe by construction.** User content is HTML-escaped in the HTML part, control characters are stripped from the subject, and the recipient's address never appears in the message body.
+
+## Permissions
+
+| Capability | Reason |
+| --- | --- |
+| `users:read` | Required by EmDash to register the `comment:*` hooks. |
+| `comments:read` | Read the parent comment (author name, email, body). |
+| `content:read` | Resolve the post title and public URL. |
+| `email:send` | Send the notification through the configured provider. |
+
+No `network:request`, no content writes, no storage collections.
+
+## Install
+
+From the EmDash admin: **Registry → Comment Reply Notifications → Install**. The site needs an email provider and a sandbox runner (on Cloudflare Workers: the Workers Paid plan with the `LOADER` binding).
+
+Or as a config-managed plugin:
+
+```js
+// astro.config.mjs
+import commentReplyNotify from "comment-reply-notify";
+
+export default defineConfig({
+  integrations: [
+    emdash({
+      database: d1({ binding: "DB" }),
+      storage: r2({ binding: "MEDIA" }),
+      sandboxed: [commentReplyNotify],
+      sandboxRunner: sandbox(),
+    }),
+  ],
+});
+```
+
+## Develop
+
+```sh
+pnpm install
+pnpm run validate
+pnpm run typecheck
+pnpm run test
+pnpm run build
+```
+
+`pnpm run test` builds the plugin and runs the suite in workerd through Worker Loader, using EmDash's production sandbox wrapper and host bridge with a capturing email transport.
+
+## Release
+
+This repository publishes through the EmDash release service from GitHub Actions (`.github/workflows/emdash-release.yml`). To cut a release, bump `version` in `package.json`, commit, then tag and push:
+
+```sh
+git tag comment-reply-notify@0.1.0
+git push origin comment-reply-notify@0.1.0
+```
+
+For a local one-off publish instead, run `pnpm run login -- <your-handle>` and `pnpm run publish`.
+
+## Version bumps
+
+Bump `version` in `package.json` for every release; `emdash-plugin.jsonc` deliberately omits `version` so there is a single source of truth. Bump major for breaking changes, minor for new hooks or routes, patch for fixes.
+
+Always bump the version when `capabilities`, `allowedHosts` or `storage` change: installed users consented to the old trust contract.
+
+## License
+
+MIT

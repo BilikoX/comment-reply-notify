@@ -1,0 +1,40 @@
+{
+	"$schema": "./node_modules/@emdash-cms/plugin-cli/schemas/emdash-plugin.schema.json",
+
+	"slug": "comment-reply-notify",
+	"publisher": "did:plc:ezmci4q44yngfexp273z63e6",
+	"repo": "https://github.com/BilikoX/comment-reply-notify",
+
+	"name": "Comment Reply Notifications",
+	"description": "Email the author of a comment when someone replies to it, using your site's existing email provider.",
+	"keywords": ["comments", "replies", "notifications", "email"],
+	"license": "MIT",
+	"author": { "name": "Biliko", "email": "admin@biliko.net" },
+	"security": { "email": "admin@biliko.net" },
+
+	"sections": {
+		"description": { "file": "docs/description.md" },
+		"installation": { "file": "docs/installation.md" },
+		"security": { "file": "docs/security.md" }
+	},
+
+	// Trust contract — what runtime APIs the plugin asks for.
+	//
+	// - users:read     required to register the comment:* hooks
+	// - comments:read  read the parent comment (its author's email address)
+	// - content:read   resolve the post title and public URL for the link
+	// - email:send     send the notification through your configured provider
+	//
+	// The plugin makes no outbound network requests and stores no records
+	// beyond one KV marker per notified reply.
+	"capabilities": ["users:read", "comments:read", "content:read", "email:send"],
+	"allowedHosts": [],
+	"storage": {},
+
+	// Listing images uploaded with each automated release.
+	"release": {
+		"artifacts": {
+			"icon": { "file": "icon.png" }
+		}
+	}
+}
