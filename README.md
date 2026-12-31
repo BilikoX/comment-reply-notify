@@ -74,6 +74,11 @@ Bump `version` in `package.json` for every release; `emdash-plugin.jsonc` delibe
 
 Always bump the version when `capabilities`, `allowedHosts` or `storage` change: installed users consented to the old trust contract.
 
+## Related
+
+- [`comment-reply-button`](https://github.com/BilikoX/comment-reply-button) — a trusted **native** EmDash plugin that adds the per-comment **Reply** button and inline reply form on post pages. It uses the `page:fragments` hook, which is only available to trusted native plugins, so it cannot be bundled into this sandboxed package and lives in its own repository. The two plugins are independent — install whichever you need.
+- This repository is the **sandboxed** edition of Comment Reply Notifications, built for the EmDash plugin registry. The equivalent **native** edition running on [biliko.net](https://biliko.net) is registered in that site's `astro.config.mjs`; both editions share the same notification logic.
+
 ## License
 
 MIT
