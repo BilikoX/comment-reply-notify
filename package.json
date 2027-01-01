@@ -33,8 +33,8 @@
 		"test": "emdash-plugin validate && vitest run",
 		"bundle": "emdash-plugin bundle",
 		"login": "emdash-plugin login",
-		"publish": "emdash-plugin publish",
-		"release:setup": "emdash-plugin release setup"
+		"release:setup": "emdash-plugin release setup",
+		"release": "emdash-plugin publish"
 	},
 	"peerDependencies": {
 		"emdash": ">=0.12.0"

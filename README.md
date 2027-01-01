@@ -101,7 +101,7 @@ git tag comment-reply-notify@0.1.0
 git push origin comment-reply-notify@0.1.0
 ```
 
-For a local one-off publish instead, run `pnpm run login -- <your-handle>` and `pnpm run publish`.
+For a local one-off publish instead, run `pnpm run login -- <your-handle>` and `pnpm run release`.
 
 ## Version bumps
 
