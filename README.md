@@ -45,6 +45,41 @@ export default defineConfig({
 });
 ```
 
+## Native edition (trusted plugin)
+
+This repository also ships a **native** entrypoint at `comment-reply-notify/native` for sites that register trusted native plugins in `astro.config.mjs` (no sandbox runner / Worker Loader needed):
+
+1. Add the repository as a GitHub dependency (pin a commit):
+
+```json
+{
+	"dependencies": {
+		"comment-reply-notify": "github:BilikoX/comment-reply-notify#<commit>"
+	}
+}
+```
+
+2. Register it in `astro.config.mjs`:
+
+```js
+emdash({
+	database: d1({ binding: "DB" }),
+	storage: r2({ binding: "MEDIA" }),
+	plugins: [
+		{
+			id: "comment-reply-notify",
+			displayName: "Comment Reply Notifications",
+			description: "Email the author of a comment when someone replies to it.",
+			version: "0.1.0",
+			format: "native",
+			entrypoint: "comment-reply-notify/native",
+		},
+	],
+});
+```
+
+The native entry shares the notification logic and additionally localizes email subject/text/HTML for Simplified Chinese and English using `ctx.site.locale` (other locales fall back to English). The sandboxed registry edition remains unchanged.
+
 ## Develop
 
 ```sh
@@ -77,7 +112,7 @@ Always bump the version when `capabilities`, `allowedHosts` or `storage` change:
 ## Related
 
 - [`comment-reply-button`](https://github.com/BilikoX/comment-reply-button) — a trusted **native** EmDash plugin that adds the per-comment **Reply** button and inline reply form on post pages. It uses the `page:fragments` hook, which is only available to trusted native plugins, so it cannot be bundled into this sandboxed package and lives in its own repository. The two plugins are independent — install whichever you need.
-- This repository is the **sandboxed** edition of Comment Reply Notifications, built for the EmDash plugin registry. The equivalent **native** edition running on [biliko.net](https://biliko.net) is registered in that site's `astro.config.mjs`; both editions share the same notification logic.
+- This repository is primarily the **sandboxed** edition of Comment Reply Notifications, built for the EmDash plugin registry. A **native** entrypoint (`comment-reply-notify/native`) is also provided for trusted-plugin sites such as [biliko.net](https://biliko.net); both editions share the same notification logic.
 
 ## License
 

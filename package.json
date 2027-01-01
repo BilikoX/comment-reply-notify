@@ -18,7 +18,8 @@
 			"import": "./dist/index.mjs",
 			"types": "./dist/index.d.mts"
 		},
-		"./sandbox": "./dist/plugin.mjs"
+		"./sandbox": "./dist/plugin.mjs",
+		"./native": "./src/native.ts"
 	},
 	"files": [
 		"dist",
