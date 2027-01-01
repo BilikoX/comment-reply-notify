@@ -1,6 +1,9 @@
 # Comment Reply Notifications
 
-A sandboxed plugin for [EmDash CMS](https://emdashcms.com) that emails the author of a comment when someone replies to it.
+An [EmDash CMS](https://emdashcms.com) plugin that emails the author of a comment when someone replies to it. It ships in two editions that share the same notification logic:
+
+- **Sandboxed (registry) edition** — installed from the EmDash plugin registry / admin, runs in the sandbox runner. Emails are in English.
+- **Native (trusted) edition** — registered in `astro.config.mjs` as `comment-reply-notify/native`; no sandbox runner or Worker Loader needed. Email subject, text and HTML follow `ctx.site.locale` (Simplified Chinese / English, English fallback).
 
 EmDash shows comment replies but does not tell a commenter when someone responds. This plugin fills that gap by sending one email per reply through the email provider already configured in the site (Settings → Email, e.g. the built-in SMTP transport). No external service, no API key, no network access.
 
@@ -12,7 +15,18 @@ EmDash shows comment replies but does not tell a commenter when someone responds
 - **Quiet when it should be.** Top-level comments, self-replies (same address as the parent author), unapproved or missing parent comments, and invalid addresses produce no email.
 - **Safe by construction.** User content is HTML-escaped in the HTML part, control characters are stripped from the subject, and the recipient's address never appears in the message body.
 
-## Permissions
+## Trust & security model
+
+- **Sandboxed (registry) edition**: runs in the EmDash sandbox and is limited to the declared capabilities.
+- **Native (trusted) edition**: bundled into your Worker and runs with the **same privileges as the Worker** (not sandboxed). The capability list documents APIs used, not an isolation boundary. For the native entry, review the source before installing and pin a commit or tag in production.
+
+## Requirements
+
+- An email provider configured in EmDash: **Admin → Settings → Email** (for example the built-in SMTP transport). Without one, the plugin is a no-op (it logs a warning and skips sending).
+- Sandboxed edition only: a sandbox runner (on Cloudflare Workers: Workers Paid plan with the `LOADER` binding).
+- Native edition: EmDash ≥ 1.8 (tested with 1.8.0); no sandbox runner is required.
+
+## Permissions (native)
 
 | Capability | Reason |
 | --- | --- |
@@ -24,6 +38,8 @@ EmDash shows comment replies but does not tell a commenter when someone responds
 No `network:request`, no content writes, no storage collections.
 
 ## Install
+
+### Sandboxed edition (registry)
 
 From the EmDash admin: **Registry → Comment Reply Notifications → Install**. The site needs an email provider and a sandbox runner (on Cloudflare Workers: the Workers Paid plan with the `LOADER` binding).
 
@@ -45,19 +61,19 @@ export default defineConfig({
 });
 ```
 
-## Native edition (trusted plugin)
+### Native edition (trusted plugin, used by biliko.net)
 
-This repository also ships a **native** entrypoint at `comment-reply-notify/native` for sites that register trusted native plugins in `astro.config.mjs` (no sandbox runner / Worker Loader needed):
-
-1. Add the repository as a GitHub dependency (pin a commit):
+1. Add the repository as a GitHub dependency. **Pin a commit or tag** for reproducible, reviewable installs:
 
 ```json
 {
 	"dependencies": {
-		"comment-reply-notify": "github:BilikoX/comment-reply-notify#<commit>"
+		"comment-reply-notify": "github:BilikoX/comment-reply-notify#<commit-or-tag>"
 	}
 }
 ```
+
+Omit the ref (`"github:BilikoX/comment-reply-notify"`) only if you deliberately want every install to track the default branch.
 
 2. Register it in `astro.config.mjs`:
 
@@ -78,7 +94,34 @@ emdash({
 });
 ```
 
-The native entry shares the notification logic and additionally localizes email subject/text/HTML for Simplified Chinese and English using `ctx.site.locale` (other locales fall back to English). The sandboxed registry edition remains unchanged.
+3. Development note: the native entry is TypeScript source, so Vite's dev dependency optimizer may fail to pre-bundle it. Add it to `optimizeDeps.exclude` (not needed for production builds):
+
+```js
+export default defineConfig({
+	// ...
+	vite: {
+		optimizeDeps: {
+			exclude: ["comment-reply-notify"],
+		},
+	},
+});
+```
+
+4. Build and deploy the site.
+
+The native entry localizes email subject/text/HTML for Simplified Chinese and English using `ctx.site.locale` (other locales fall back to English). The sandboxed registry edition remains unchanged.
+
+## Usage
+
+### For site owners
+
+1. Configure the email transport: **Admin → Settings → Email** (SMTP host/port/user/password, etc.). Check that EmDash can send mail (a test send if available).
+2. Install the plugin (sandboxed via Registry, or native via the config above). The email transport is detected automatically; there is nothing else to configure.
+3. When a reply is published, the parent comment's author receives one email containing the reply, the original comment and a link to the reply. The email is skipped for top-level comments, self-replies, invalid addresses, unapproved parents, or comments not yet approved (it is sent later if the reply is held for moderation and approved).
+
+### For readers
+
+Nothing to do — replies they receive arrive as normal emails with a link to the comment thread.
 
 ## Develop
 
@@ -112,6 +155,7 @@ Always bump the version when `capabilities`, `allowedHosts` or `storage` change:
 ## Related
 
 - [`comment-reply-button`](https://github.com/BilikoX/comment-reply-button) — a trusted **native** EmDash plugin that adds the per-comment **Reply** button and inline reply form on post pages. It uses the `page:fragments` hook, which is only available to trusted native plugins, so it cannot be bundled into this sandboxed package and lives in its own repository. The two plugins are independent — install whichever you need.
+- [`comment-images`](https://github.com/BilikoX/comment-images) — trusted native plugin for image comments.
 - This repository is primarily the **sandboxed** edition of Comment Reply Notifications, built for the EmDash plugin registry. A **native** entrypoint (`comment-reply-notify/native`) is also provided for trusted-plugin sites such as [biliko.net](https://biliko.net); both editions share the same notification logic.
 
 ## License
