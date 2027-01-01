@@ -23,7 +23,9 @@
 	},
 	"files": [
 		"dist",
-		"emdash-plugin.jsonc"
+		"emdash-plugin.jsonc",
+		"src/native.ts",
+		"src/comment-i18n-lib.ts"
 	],
 	"scripts": {
 		"validate": "emdash-plugin validate",
